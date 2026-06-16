@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Résultats BEPC 2025-2026 - Base consolidée</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --bleu:#185FA5; --bleu-clair:#E6F1FB; --bleu-bord:#378ADD; --bleu-fonce:#0C447C;
+  --vert:#3B6D11; --vert-clair:#EAF3DE;
+  --rose:#993556; --rose-clair:#FBEAF0;
+  --ambre:#BA7517; --ambre-clair:#FAEEDA;
+  --violet:#534AB7; --violet-clair:#EEEDFE;
+  --gris:#5F5E5A; --gris-clair:#F1EFE8; --gris-bord:#B4B2A9;
+  --texte:#2C2C2A; --texte-sec:#5F5E5A; --blanc:#ffffff;
+  --radius:10px; --radius-sm:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;font-size:13px;background:#f0f4f8;color:var(--texte);}
+.nav{background:var(--bleu);display:flex;align-items:center;gap:0;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.18);}
+.nav-logo{padding:14px 22px;color:#fff;font-size:16px;font-weight:700;border-right:1px solid rgba(255,255,255,.15);white-space:nowrap;}
+.nav-logo span{font-size:11px;font-weight:400;opacity:.8;display:block;}
+.nav-tabs{display:flex;flex:1;overflow-x:auto;}
+.nav-tab{padding:16px 22px;color:rgba(255,255,255,.75);cursor:pointer;font-size:13px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap;transition:all .2s;user-select:none;}
+.nav-tab:hover{color:#fff;background:rgba(255,255,255,.08);}
+.nav-tab.active{color:#fff;border-bottom-color:#fff;}
+.nav-tab .badge-nav{background:rgba(255,255,255,.2);border-radius:20px;font-size:11px;padding:2px 8px;margin-left:6px;}
+.page{display:none;padding:24px 20px 60px;}
+.page.active{display:block;}
+.entete{background:var(--bleu);color:#fff;border-radius:var(--radius);padding:18px 24px;margin-bottom:24px;display:flex;align-items:center;gap:16px;}
+.entete-ico{width:56px;height:56px;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.entete h1{font-size:18px;font-weight:700;}
+.entete p{font-size:12px;opacity:.85;margin-top:3px;}
+.stitle{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.stitle .badge{background:var(--bleu);color:#fff;border-radius:20px;padding:3px 14px;font-size:11px;font-weight:600;white-space:nowrap;}
+.stitle h2{font-size:14px;font-weight:600;color:var(--bleu);}
+.carte{background:var(--blanc);border-radius:var(--radius);border:0.5px solid var(--gris-bord);padding:18px 18px 22px;margin-bottom:24px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.tw{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px;}
+thead tr{background:var(--bleu);color:#fff;}
+thead th{padding:9px 8px;text-align:center;font-weight:600;white-space:nowrap;border-right:1px solid rgba(255,255,255,.15);}
+.sh th{background:var(--bleu-clair);color:var(--bleu-fonce);font-size:11px;padding:5px 8px;}
+tbody tr{border-bottom:0.5px solid #e4e4e0;transition:background .12s;}
+tbody tr:hover{background:var(--gris-clair);}
+td{padding:7px 8px;text-align:center;color:var(--texte);vertical-align:middle;}
+td.left{text-align:left;}
+.genre-g{background:#E6F1FB!important;color:#0C447C!important;}
+.genre-f{background:#FBEAF0!important;color:#72243E!important;}
+.genre-t{background:#EAF3DE!important;color:#27500A!important;}
+td input[type="text"],td input[type="number"],td input[type="tel"]{
+  width:100%;border:1px solid var(--gris-bord);border-radius:var(--radius-sm);
+  padding:4px 6px;font-size:12px;font-family:inherit;color:var(--texte);
+  background:#fff;outline:none;transition:border-color .2s;text-align:center;
+}
+td input.nom{text-align:left;}
+td input:focus{border-color:var(--bleu-bord);box-shadow:0 0 0 2px rgba(55,138,221,.15);}
+td select{width:100%;border:1px solid var(--gris-bord);border-radius:var(--radius-sm);
+  padding:5px 4px;font-size:12px;font-family:inherit;background:#fff;outline:none;}
+.auto-cell{font-size:12px;font-weight:600;padding:7px 6px;}
+.taux-g{background:var(--vert-clair);color:var(--vert);}
+.taux-f{background:var(--rose-clair);color:var(--rose);}
+.taux-t{background:#EAF3DE;color:#27500A;}
+tfoot td{font-weight:700;background:#E6F1FB;color:#0C447C;padding:8px;text-align:center;font-size:12px;}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;justify-content:flex-end;}
+button{border:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;border-radius:var(--radius-sm);padding:8px 16px;transition:opacity .15s,transform .1s;display:flex;align-items:center;gap:5px;}
+button:hover{opacity:.88;}
+button:active{transform:scale(.97);}
+.btn-add{background:var(--bleu);color:#fff;}
+.btn-del{background:#fce8e8;color:#993535;border:1px solid #f7c1c1;font-size:11px;padding:4px 10px;}
+.btn-print{background:var(--gris-clair);color:var(--texte);border:1px solid var(--gris-bord);}
+.btn-export{background:var(--vert);color:#fff;}
+.btn-save{background:#185FA5;color:#fff;padding:9px 22px;}
+.btn-db{background:var(--violet);color:#fff;}
+.btn-consolidate{background:#534AB7;color:#fff;}
+.note{font-size:11.5px;color:var(--texte-sec);margin-top:10px;background:var(--gris-clair);border-radius:var(--radius-sm);padding:7px 11px;border-left:3px solid var(--bleu-bord);}
+#toast{position:fixed;bottom:30px;right:30px;background:#27500A;color:#fff;padding:12px 22px;border-radius:8px;font-size:13px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.2);z-index:9999;opacity:0;transform:translateY(20px);transition:all .35s;pointer-events:none;}
+#toast.show{opacity:1;transform:translateY(0);}
+#toast.err{background:#A32D2D;}
+.db-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px;}
+.db-stat{background:var(--blanc);border:0.5px solid var(--gris-bord);border-radius:var(--radius);padding:14px 16px;text-align:center;}
+.db-stat .val{font-size:26px;font-weight:700;color:var(--bleu);}
+.db-stat .lbl{font-size:11px;color:var(--texte-sec);margin-top:3px;}
+.etab-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;}
+.etab-card{background:var(--blanc);border-radius:var(--radius-sm);border:0.5px solid var(--gris-bord);padding:12px 14px;display:flex;align-items:center;gap:10px;}
+.dot-done{background:#639922;width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+.dot-pend{background:#D3D1C7;width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+.legende{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+.legende-item{display:flex;align-items:center;gap:5px;font-size:11.5px;}
+.lc{width:13px;height:13px;border-radius:3px;}
+.lc-g{background:#E6F1FB;border:1px solid #378ADD;}
+.lc-f{background:#FBEAF0;border:1px solid #D4537E;}
+.info-utilisateur{background:var(--violet-clair);border-left:4px solid var(--violet);padding:10px 15px;margin-bottom:20px;border-radius:var(--radius-sm);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.info-utilisateur .user-id{font-weight:700;color:var(--violet);font-size:13px;}
+.info-utilisateur .consigne{font-size:12px;color:var(--texte-sec);}
+@media print{.nav,.actions,.btn-add,.btn-del,.btn-print,.btn-export,.btn-save,.btn-db,.info-utilisateur{display:none!important;}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">📋 BEPC <span>2025–2026</span></div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showPage('p-stats')">📊 Statistiques</div>
+    <div class="nav-tab" onclick="showPage('p-palmares')">🏆 Palmarès</div>
+    <div class="nav-tab" onclick="showPage('p-suivi')">✅ Suivi saisies <span class="badge-nav" id="nav-badge-suivi">0</span></div>
+    <div class="nav-tab" onclick="showPage('p-db')">🗄 Base consolidée</div>
+  </div>
+</nav>
+
+<!-- BANDEAU UTILISATEUR -->
+<div style="padding:12px 20px 0 20px;">
+  <div class="info-utilisateur">
+    <div><span class="user-id">👤 Utilisateur : <span id="userDisplay">Chargement...</span></span></div>
+    <div class="consigne">📌 Chaque utilisateur saisit ses établissements. Cliquez sur <strong>"🔄 Consolider toutes les bases"</strong> dans l'onglet "Base consolidée" pour fusionner toutes les données.</div>
+  </div>
+</div>
+
+<!-- PAGE 1 - STATISTIQUES -->
+<div id="p-stats" class="page active">
+  <div class="entete">
+    <div class="entete-ico">📊</div>
+    <div><h1>Collecte des Résultats du BEPC</h1><p>Statistiques de réussite par établissement — Année scolaire 2025–2026</p></div>
+  </div>
+  <div class="stitle"><span class="badge">PARTIE 1</span><h2>Statistiques par établissement</h2></div>
+  <div class="carte">
+    <div class="legende"><div class="legende-item"><div class="lc lc-g"></div><span>Garçons</span></div><div class="legende-item"><div class="lc lc-f"></div><span>Filles</span></div><div class="legende-item"><div class="lc" style="background:#EAF3DE;border:1px solid #639922;"></div><span>Total</span></div></div>
+    <div class="tw"><table id="tblStats"><thead><tr><th rowspan="2">Département</th><th rowspan="2">Code</th><th rowspan="2">Statut</th><th rowspan="2">Établissement</th><th colspan="3">Inscrits</th><th colspan="3">Présents</th><th colspan="3">Admis</th><th colspan="3">Taux (%)</th><th rowspan="2">Action</th></tr><tr class="sh"><th class="genre-g">G</th><th class="genre-f">F</th><th class="genre-t">T</th><th class="genre-g">G</th><th class="genre-f">F</th><th class="genre-t">T</th><th class="genre-g">G</th><th class="genre-f">F</th><th class="genre-t">T</th><th class="genre-g">G</th><th class="genre-f">F</th><th class="genre-t">T</th></tr></thead><tbody id="bodyStats"></tbody><tfoot><tr><td colspan="4">TOTAL GÉNÉRAL</td><td id="t-ig">0</td><td id="t-if">0</td><td id="t-it">0</td><td id="t-pg">0</td><td id="t-pf">0</td><td id="t-pt">0</td><td id="t-ag">0</td><td id="t-af">0</td><td id="t-at">0</td><td id="t-tg">—</td><td id="t-tf">—</td><td id="t-tt">—</td><td></td></tr></tfoot></table></div>
+    <div class="actions">
+      <button class="btn-add" onclick="ajouterLigneStats()">+ Ajouter un établissement</button>
+      <button class="btn-print" onclick="window.print()">🖨 Imprimer</button>
+      <button class="btn-export" onclick="exporterExcelLocal()">⬇ Exporter Excel (mes données)</button>
+      <button class="btn-save" onclick="sauvegarderMesDonnees()">💾 Sauvegarder mes données</button>
+    </div>
+    <p class="note">💡 Sélectionnez l'établissement : département/code/statut automatiques. Les totaux et taux sont calculés automatiquement. Sauvegardez vos données après chaque saisie.</p>
+  </div>
+</div>
+
+<!-- PAGE 2 - PALMARÈS -->
+<div id="p-palmares" class="page">
+  <div class="entete" style="background:var(--rose);"><div class="entete-ico">🏆</div><div><h1>Palmarès des 20 meilleurs candidats</h1><p>Top 10 Garçons et Top 10 Filles — BEPC 2025–2026</p></div></div>
+  <div class="stitle"><div class="lc lc-g" style="width:16px;height:16px;border-radius:3px;"></div><h2 style="color:#0C447C;">Top 10 Garçons</h2></div>
+  <div class="carte"><div class="tw"><table id="tblGarcons"><thead><tr style="background:#185FA5;"><th>Rg</th><th>Matricule</th><th>Nom et Prénoms</th><th>Établissement</th><th>Points</th><th>Contact</th><th>Action</th></tr></thead><tbody id="bodyGarcons"></tbody></table></div><div class="actions"><button class="btn-add" onclick="ajouterPalmares('G')">+ Ajouter un garçon</button><button class="btn-save" onclick="enregistrerPalmares('G')">💾 Enregistrer Top 10 Garçons</button></div></div>
+  <div class="stitle"><div class="lc lc-f" style="width:16px;height:16px;border-radius:3px;"></div><h2 style="color:#72243E;">Top 10 Filles</h2></div>
+  <div class="carte"><div class="tw"><table id="tblFilles"><thead><tr style="background:#993556;"><th>Rg</th><th>Matricule</th><th>Nom et Prénoms</th><th>Établissement</th><th>Points</th><th>Contact</th><th>Action</th></tr></thead><tbody id="bodyFilles"></tbody></table></div><div class="actions"><button class="btn-add" style="background:#993556;" onclick="ajouterPalmares('F')">+ Ajouter une fille</button><button class="btn-save" style="background:#993556;" onclick="enregistrerPalmares('F')">💾 Enregistrer Top 10 Filles</button><button class="btn-print" onclick="window.print()">🖨 Imprimer</button><button class="btn-export" onclick="exporterExcelLocal()">⬇ Exporter Excel (mes données)</button></div></div>
+</div>
+
+<!-- PAGE 3 - SUIVI -->
+<div id="p-suivi" class="page"><div class="entete" style="background:var(--vert);"><div class="entete-ico">✅</div><div><h1>Suivi des établissements — BEPC 2025–2026</h1><p>Liste des établissements ayant terminé la saisie des données</p></div></div><div class="carte"><div style="display:flex;gap:14px;margin-bottom:18px;flex-wrap:wrap;"><div class="db-stat" style="flex:1;"><div class="val" id="sv-total">0</div><div class="lbl">Total établissements</div></div><div class="db-stat" style="flex:1;"><div class="val" style="color:#639922;" id="sv-done">0</div><div class="lbl">Saisie terminée ✅</div></div><div class="db-stat" style="flex:1;"><div class="val" style="color:#888780;" id="sv-pend">0</div><div class="lbl">En attente ⏳</div></div><div class="db-stat" style="flex:1;"><div class="val" style="color:#185FA5;" id="sv-pct">0%</div><div class="lbl">Taux complétion</div></div></div><div id="etab-suivi" class="etab-liste"></div></div></div>
+
+<!-- PAGE 4 - BASE CONSOLIDÉE -->
+<div id="p-db" class="page"><div class="entete" style="background:var(--violet);"><div class="entete-ico">🗄</div><div><h1>Base de données consolidée — BEPC 2025–2026</h1><p>Données fusionnées de tous les utilisateurs</p></div></div>
+<div class="carte"><div class="actions" style="justify-content:space-between;"><button class="btn-consolidate" onclick="consoliderToutesLesBases()">🔄 Consolider toutes les bases</button><button class="btn-export" onclick="exporterTouteLaBase()">⬇ Exporter toute la base en Excel</button></div><p class="note" style="margin-top:10px;">⚠️ La consolidation charge les données de TOUS les utilisateurs qui ont sauvegardé. Chaque utilisateur doit d'abord sauvegarder ses données dans les onglets Statistiques et Palmarès.</p></div>
+<div class="db-stats" id="db-stats-cards"></div><div class="carte"><div class="stitle"><span class="badge">STATISTIQUES CONSOLIDÉES</span><h2>Données fusionnées</h2></div><div class="tw"><table id="tblDB"><thead><tr><th>Département</th><th>Code</th><th>Statut</th><th>Établissement</th><th>Ins.G</th><th>Ins.F</th><th>Ins.T</th><th>Pré.G</th><th>Pré.F</th><th>Pré.T</th><th>Adm.G</th><th>Adm.F</th><th>Adm.T</th><th>Tx.G</th><th>Tx.F</th><th>Tx.T</th><th>Source</th></tr></thead><tbody id="bodyDB"></tbody></table></div>
+<div class="stitle" style="margin-top:22px;"><span class="badge" style="background:var(--rose);">PALMARÈS GARÇONS</span><h2>Tous les garçons enregistrés</h2></div><div class="tw"><table id="tblDBG"><thead><tr style="background:#185FA5;"><th>Rg</th><th>Matricule</th><th>Nom</th><th>Établissement</th><th>Points</th><th>Contact</th><th>Source</th></tr></thead><tbody id="bodyDBG"></tbody></table></div>
+<div class="stitle" style="margin-top:16px;"><span class="badge" style="background:var(--rose);">PALMARÈS FILLES</span><h2>Toutes les filles enregistrées</h2></div><div class="tw"><table id="tblDBF"><thead><tr style="background:#993556;"><th>Rg</th><th>Matricule</th><th>Nom</th><th>Établissement</th><th>Points</th><th>Contact</th><th>Source</th></tr></thead><tbody id="bodyDBF"></tbody></table></div></div></div>
+
+<div id="toast"></div>
+
+<script>
+// ==================== IDENTIFIANT UNIQUE UTILISATEUR ====================
+let userId = localStorage.getItem('bepc_user_id');
+if (!userId) { userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8); localStorage.setItem('bepc_user_id', userId); }
+document.getElementById('userDisplay').innerText = userId.substring(0, 20) + '...';
+
+// ==================== BASE LOCALE (chaque utilisateur) ====================
+const STORAGE_STATS_KEY = 'bepc_mes_stats_' + userId;
+const STORAGE_GARCONS_KEY = 'bepc_mes_garcons_' + userId;
+const STORAGE_FILLES_KEY = 'bepc_mes_filles_' + userId;
+const STORAGE_DONE_KEY = 'bepc_mes_done_' + userId;
+
+// Base d'établissements
+const ETABLISSEMENTS = [
+  {nom:"CES DE YAKASSE-ATTOBROU", dept:"ABOISSO", code:"1001", statut:"Public"},
+  {nom:"COLLEGE DE MAFERÉ", dept:"ABOISSO", code:"1002", statut:"Public"},
+  {nom:"COLLEGE PRIVÉ LA LUMIÈRE", dept:"ABOISSO", code:"1003", statut:"Privé"},
+  {nom:"LYCÉE MODERNE D'ABOISSO", dept:"ABOISSO", code:"1004", statut:"Public"},
+  {nom:"CES DE GRAND-BASSAM", dept:"GRAND-BASSAM", code:"1101", statut:"Public"},
+  {nom:"LYCÉE TECHNIQUE DE BASSAM", dept:"GRAND-BASSAM", code:"1102", statut:"Public"},
+  {nom:"COLLEGE SAINTE-MARIE", dept:"GRAND-BASSAM", code:"1103", statut:"Privé"},
+  {nom:"CES DE BINGERVILLE", dept:"GRAND-BASSAM", code:"1104", statut:"Public"},
+  {nom:"LYCÉE MODERNE D'ADZOPÉ", dept:"ADZOPÉ", code:"1201", statut:"Public"},
+  {nom:"CES DE YAKASSÉ-MÉ", dept:"ADZOPÉ", code:"1202", statut:"Public"},
+  {nom:"COLLEGE PRIVÉ SAINT-PAUL", dept:"ADZOPÉ", code:"1203", statut:"Privé"},
+  {nom:"LYCÉE CLASSIQUE D'ABIDJAN", dept:"ABIDJAN", code:"2001", statut:"Public"},
+  {nom:"LYCÉE SAINTE-MARIE DE COCODY", dept:"ABIDJAN", code:"2002", statut:"Privé"},
+  {nom:"CES DE YOPOUGON SELMER", dept:"ABIDJAN", code:"2003", statut:"Public"},
+  {nom:"COLLEGE SAINT-VIATEUR", dept:"ABIDJAN", code:"2004", statut:"Privé"},
+  {nom:"LYCÉE MUNICIPAL D'ABOBO", dept:"ABIDJAN", code:"2005", statut:"Public"},
+  {nom:"CES DE KOUMASSI", dept:"ABIDJAN", code:"2006", statut:"Public"},
+  {nom:"COLLEGE PRIVÉ EXCELLENCE", dept:"ABIDJAN", code:"2007", statut:"Privé"},
+  {nom:"LYCÉE MODERNE DE BOUAKÉ", dept:"BOUAKÉ", code:"3001", statut:"Public"},
+  {nom:"CES KOKO DE BOUAKÉ", dept:"BOUAKÉ", code:"3002", statut:"Public"},
+  {nom:"COLLEGE PRIVÉ RÉUSSITE", dept:"BOUAKÉ", code:"3003", statut:"Privé"},
+  {nom:"LYCÉE MODERNE DE DALOA", dept:"DALOA", code:"4001", statut:"Public"},
+  {nom:"CES DE ISSIA", dept:"DALOA", code:"4002", statut:"Public"},
+  {nom:"COLLEGE SAINT-JEAN", dept:"DALOA", code:"4003", statut:"Privé"},
+  {nom:"LYCÉE MODERNE DE KORHOGO", dept:"KORHOGO", code:"5001", statut:"Public"},
+  {nom:"CES DE FERKÉ", dept:"KORHOGO", code:"5002", statut:"Public"},
+  {nom:"COLLEGE PRIVÉ AL-IMAN", dept:"KORHOGO", code:"5003", statut:"Privé"},
+  {nom:"LYCÉE MODERNE DE MAN", dept:"MAN", code:"6001", statut:"Public"},
+  {nom:"CES DE DANANÉ", dept:"MAN", code:"6002", statut:"Public"},
+  {nom:"LYCÉE MODERNE DE SAN-PÉDRO", dept:"SAN-PÉDRO", code:"7001", statut:"Public"},
+  {nom:"CES DE TABOU", dept:"SAN-PÉDRO", code:"7002", statut:"Public"},
+  {nom:"LYCÉE MODERNE DE YAMOUSSOUKRO",dept:"YAMOUSSOUKRO", code:"8001", statut:"Public"},
+  {nom:"CES DE TIÉBISSOU", dept:"YAMOUSSOUKRO", code:"8002", statut:"Public"},
+];
+const DEPTS = [...new Set(ETABLISSEMENTS.map(e=>e.dept))].sort();
+
+// État local
+let mesStats = []; let mesGarcons = []; let mesFilles = []; let mesDone = {};
+let cptStats = 0, cptG = 0, cptF = 0;
+
+// ==================== CHARGEMENT / SAUVEGARDE ====================
+function chargerMesDonnees() {
+  const savedStats = localStorage.getItem(STORAGE_STATS_KEY);
+  if (savedStats) { mesStats = JSON.parse(savedStats); cptStats = mesStats.length; }
+  const savedG = localStorage.getItem(STORAGE_GARCONS_KEY);
+  if (savedG) { mesGarcons = JSON.parse(savedG); cptG = mesGarcons.length; }
+  const savedF = localStorage.getItem(STORAGE_FILLES_KEY);
+  if (savedF) { mesFilles = JSON.parse(savedF); cptF = mesFilles.length; }
+  const savedDone = localStorage.getItem(STORAGE_DONE_KEY);
+  if (savedDone) mesDone = JSON.parse(savedDone);
+  else mesDone = {};
+  rafraichirInterface();
+}
+
+function sauvegarderMesDonnees() {
+  collecterStatsDepuisDOM();
+  collecterPalmaresDepuisDOM();
+  localStorage.setItem(STORAGE_STATS_KEY, JSON.stringify(mesStats));
+  localStorage.setItem(STORAGE_GARCONS_KEY, JSON.stringify(mesGarcons));
+  localStorage.setItem(STORAGE_FILLES_KEY, JSON.stringify(mesFilles));
+  localStorage.setItem(STORAGE_DONE_KEY, JSON.stringify(mesDone));
+  showToast(`✅ Données sauvegardées pour l'utilisateur ${userId.substring(0,12)}... (${mesStats.length} établissements, ${mesGarcons.length} garçons, ${mesFilles.length} filles)`);
+  mettreAJourSuivi();
+}
+
+function collecterStatsDepuisDOM() {
+  const rows = document.querySelectorAll('#bodyStats tr');
+  mesStats = [];
+  rows.forEach((row, idx) => {
+    const etabSelect = row.querySelector('select');
+    if (!etabSelect) return;
+    const etab = etabSelect.value;
+    if (!etab) return;
+    mesStats.push({
+      id: row.id || `stats_${idx}`,
+      dept: row.querySelector('.s-dept')?.value || '',
+      code: row.querySelector('.s-code')?.value || '',
+      statut: row.querySelector('.s-stat')?.value || '',
+      etab: etab,
+      ig: parseFloat(row.querySelector('.ig')?.value)||0,
+      if_: parseFloat(row.querySelector('.if_')?.value)||0,
+      pg: parseFloat(row.querySelector('.pg')?.value)||0,
+      pf: parseFloat(row.querySelector('.pf')?.value)||0,
+      ag: parseFloat(row.querySelector('.ag')?.value)||0,
+      af: parseFloat(row.querySelector('.af_')?.value)||0
+    });
+    mesDone[etab] = true;
+  });
+}
+
+function collecterPalmaresDepuisDOM() {
+  mesGarcons = [];
+  document.querySelectorAll('#bodyGarcons tr').forEach((r,i)=>{
+    const ins = r.querySelectorAll('input');
+    const sel = r.querySelector('select');
+    if(ins.length>=4) mesGarcons.push({rang:i+1,mat:ins[0]?.value||'',nom:ins[1]?.value||'',etab:sel?.value||ins[2]?.value||'',pts:ins[2]?.value||ins[3]?.value||'',contact:ins[ins.length-1]?.value||''});
+  });
+  mesFilles = [];
+  document.querySelectorAll('#bodyFilles tr').forEach((r,i)=>{
+    const ins = r.querySelectorAll('input');
+    const sel = r.querySelector('select');
+    if(ins.length>=4) mesFilles.push({rang:i+1,mat:ins[0]?.value||'',nom:ins[1]?.value||'',etab:sel?.value||ins[2]?.value||'',pts:ins[2]?.value||ins[3]?.value||'',contact:ins[ins.length-1]?.value||''});
+  });
+}
+
+function rafraichirInterface() {
+  document.getElementById('bodyStats').innerHTML = '';
+  if(mesStats.length===0) for(let i=0;i<3;i++) ajouterLigneStatsVide();
+  else mesStats.forEach(s=>ajouterLigneStatsAvecDonnees(s));
+  document.getElementById('bodyGarcons').innerHTML = '';
+  if(mesGarcons.length===0) for(let i=0;i<3;i++) ajouterPalmaresVide('G');
+  else mesGarcons.forEach(p=>ajouterPalmaresAvecDonnees('G',p));
+  document.getElementById('bodyFilles').innerHTML = '';
+  if(mesFilles.length===0) for(let i=0;i<3;i++) ajouterPalmaresVide('F');
+  else mesFilles.forEach(p=>ajouterPalmaresAvecDonnees('F',p));
+  calculerTousTotaux();
+  mettreAJourSuivi();
+}
+
+// ==================== FONCTIONS UI ====================
+function ajouterLigneStatsVide() { ajouterLigneStats({}); }
+function ajouterLigneStatsAvecDonnees(d) { ajouterLigneStats(d); }
+function ajouterPalmaresVide(genre) { ajouterPalmares(genre, {}); }
+function ajouterPalmaresAvecDonnees(genre,d) { ajouterPalmares(genre,d); }
+
+function selectEtab(onChange, selected='') {
+  const opts = ETABLISSEMENTS.map(e=>`<option value="${e.nom}" ${e.nom===selected?'selected':''}>${e.nom}</option>`).join('');
+  return `<select onchange="${onChange}" style="min-width:200px;"><option value="">— Choisir —</option>${opts}</select>`;
+}
+
+function ajouterLigneStats(d={}) {
+  cptStats++; const id = 'sr'+cptStats;
+  const row = document.createElement('tr'); row.id = id;
+  const info = ETABLISSEMENTS.find(e=>e.nom===d.etab) || {};
+  row.innerHTML = `<td><input type="text" class="s-dept nom" value="${d.dept||info.dept||''}" readonly></td><td><input type="text" class="s-code" value="${d.code||info.code||''}" readonly></td><td><input type="text" class="s-stat" value="${d.statut||info.statut||''}" readonly></td><td>${selectEtab(`onEtabChange('${id}')`, d.etab||'')}</td><td><input type="number" class="ig" min="0" placeholder="0" value="${d.ig||''}" oninput="calculerRowEtSauvegarder('${id}')"></td><td><input type="number" class="if_" min="0" placeholder="0" value="${d.if_||''}" oninput="calculerRowEtSauvegarder('${id}')"></td><td class="auto-cell" style="background:#EAF3DE;" id="${id}-it">—</td><td><input type="number" class="pg" min="0" placeholder="0" value="${d.pg||''}" oninput="calculerRowEtSauvegarder('${id}')"></td><td><input type="number" class="pf" min="0" placeholder="0" value="${d.pf||''}" oninput="calculerRowEtSauvegarder('${id}')"></td><td class="auto-cell" style="background:#EAF3DE;" id="${id}-pt">—</td><td><input type="number" class="ag" min="0" placeholder="0" value="${d.ag||''}" oninput="calculerRowEtSauvegarder('${id}')"></td><td><input type="number" class="af_" min="0" placeholder="0" value="${d.af_||''}" oninput="calculerRowEtSauvegarder('${id}')"></td><td class="auto-cell" style="background:#EAF3DE;" id="${id}-at">—</td><td class="auto-cell taux-g" id="${id}-tg">—</td><td class="auto-cell taux-f" id="${id}-tf">—</td><td class="auto-cell taux-t" id="${id}-tt">—</td><td><button class="btn-del" onclick="supprimerLigne('${id}')">✕</button></td>`;
+  document.getElementById('bodyStats').appendChild(row);
+  calculerRow(id);
+  calculerTousTotaux();
+}
+function onEtabChange(rowId){ const r=document.getElementById(rowId); const sel=r.querySelector('select').value; const info=ETABLISSEMENTS.find(e=>e.nom===sel)||{}; r.querySelector('.s-dept').value=info.dept||''; r.querySelector('.s-code').value=info.code||''; r.querySelector('.s-stat').value=info.statut||''; calculerRowEtSauvegarder(rowId); }
+function calculerRow(id){ const r=document.getElementById(id); if(!r)return; const ig=+r.querySelector('.ig')?.value||0, if_=+r.querySelector('.if_')?.value||0, pg=+r.querySelector('.pg')?.value||0, pf=+r.querySelector('.pf')?.value||0, ag=+r.querySelector('.ag')?.value||0, af=+r.querySelector('.af_')?.value||0; document.getElementById(id+'-it').innerText=ig+if_; document.getElementById(id+'-pt').innerText=pg+pf; document.getElementById(id+'-at').innerText=ag+af; document.getElementById(id+'-tg').innerText=pg>0?((ag/pg)*100).toFixed(1)+'%':'-'; document.getElementById(id+'-tf').innerText=pf>0?((af/pf)*100).toFixed(1)+'%':'-'; document.getElementById(id+'-tt').innerText=(pg+pf)>0?(((ag+af)/(pg+pf))*100).toFixed(1)+'%':'-'; calculerTousTotaux(); }
+function calculerRowEtSauvegarder(id){ calculerRow(id); sauvegarderMesDonnees(); }
+function supprimerLigne(id){ document.getElementById(id)?.remove(); calculerTousTotaux(); sauvegarderMesDonnees(); }
+function calculerTousTotaux(){ const rows=document.querySelectorAll('#bodyStats tr'); let ti=0,tif=0,tp=0,tpf=0,ta=0,taf=0; rows.forEach(r=>{ ti+=+r.querySelector('.ig')?.value||0; tif+=+r.querySelector('.if_')?.value||0; tp+=+r.querySelector('.pg')?.value||0; tpf+=+r.querySelector('.pf')?.value||0; ta+=+r.querySelector('.ag')?.value||0; taf+=+r.querySelector('.af_')?.value||0; }); document.getElementById('t-ig').innerText=ti; document.getElementById('t-if').innerText=tif; document.getElementById('t-it').innerText=ti+tif; document.getElementById('t-pg').innerText=tp; document.getElementById('t-pf').innerText=tpf; document.getElementById('t-pt').innerText=tp+tpf; document.getElementById('t-ag').innerText=ta; document.getElementById('t-af').innerText=taf; document.getElementById('t-at').innerText=ta+taf; document.getElementById('t-tg').innerText=tp>0?((ta/tp)*100).toFixed(1)+'%':'-'; document.getElementById('t-tf').innerText=tpf>0?((taf/tpf)*100).toFixed(1)+'%':'-'; const tpt=tp+tpf, tat=ta+taf; document.getElementById('t-tt').innerText=tpt>0?((tat/tpt)*100).toFixed(1)+'%':'-'; }
+function ajouterPalmares(genre,d={}){ const bodyId=genre==='G'?'bodyGarcons':'bodyFilles'; const id=(genre==='G'?'gr':'fr')+(genre==='G'?++cptG:++cptF); const row=document.createElement('tr'); row.id=id; row.innerHTML=`<td class="rang">${d.rang||(document.getElementById(bodyId).children.length+1)}</td><td><input type="text" placeholder="Matricule" value="${d.mat||''}"></td><td><input type="text" placeholder="Nom et Prénoms" value="${d.nom||''}" class="nom"></td><td>${selectEtab("", d.etab||'')}</td><td><input type="number" min="0" step="0.5" placeholder="Points" value="${d.pts||''}"></td><td><input type="tel" placeholder="Contact" value="${d.contact||''}"></td><td><button class="btn-del" onclick="supprimerPalmares('${id}','${bodyId}')">✕</button></td>`; document.getElementById(bodyId).appendChild(row); renuméroterRangs(bodyId); }
+function supprimerPalmares(id,bodyId){ document.getElementById(id)?.remove(); renuméroterRangs(bodyId); sauvegarderMesDonnees(); }
+function renuméroterRangs(bodyId){ document.getElementById(bodyId).querySelectorAll('tr').forEach((r,i)=>{ const c=r.querySelector('.rang'); if(c)c.innerText=i+1; }); }
+function enregistrerPalmares(genre){ sauvegarderMesDonnees(); showToast(`✅ ${genre==='G'?'Garçons':'Filles'} enregistrés (${genre==='G'?mesGarcons.length:mesFilles.length} candidats)`); }
+function mettreAJourSuivi(){ const total=ETABLISSEMENTS.length; const done=ETABLISSEMENTS.filter(e=>mesDone[e.nom]).length; document.getElementById('nav-badge-suivi').innerText=done; document.getElementById('sv-total').innerText=total; document.getElementById('sv-done').innerText=done; document.getElementById('sv-pend').innerText=total-done; document.getElementById('sv-pct').innerText=total>0?Math.round(done/total*100)+'%':'0%'; const container=document.getElementById('etab-suivi'); container.innerHTML=''; ETABLISSEMENTS.forEach(e=>{ const estFait=!!mesDone[e.nom]; const div=document.createElement('div'); div.className='etab-card'; div.innerHTML=`<div class="dot ${estFait?'dot-done':'dot-pend'}"></div><div><div class="en">${e.nom}</div><div class="ed">${e.dept} · ${e.code} · ${estFait?'✅ Terminé':'⏳ En attente'}</div></div>`; container.appendChild(div); }); }
+
+// ==================== CONSOLIDATION MULTI-UTILISATEURS ====================
+function consoliderToutesLesBases() {
+  const toutesStats = []; const tousGarcons = []; const toutesFilles = [];
+  const toutesClefs = Object.keys(localStorage).filter(k=>k.startsWith('bepc_mes_stats_'));
+  for(let clef of toutesClefs) {
+    try {
+      const data = JSON.parse(localStorage.getItem(clef));
+      if(Array.isArray(data)) data.forEach(item=>toutesStats.push({...item, sourceUtilisateur: clef.replace('bepc_mes_stats_','').substring(0,12)}));
+    } catch(e){}
+  }
+  const garconsKeys = Object.keys(localStorage).filter(k=>k.startsWith('bepc_mes_garcons_'));
+  for(let k of garconsKeys){ try{ const d=JSON.parse(localStorage.getItem(k)); if(Array.isArray(d)) d.forEach(g=>tousGarcons.push({...g, sourceUtilisateur: k.replace('bepc_mes_garcons_','').substring(0,12)})); }catch(e){} }
+  const fillesKeys = Object.keys(localStorage).filter(k=>k.startsWith('bepc_mes_filles_'));
+  for(let k of fillesKeys){ try{ const d=JSON.parse(localStorage.getItem(k)); if(Array.isArray(d)) d.forEach(f=>toutesFilles.push({...f, sourceUtilisateur: k.replace('bepc_mes_filles_','').substring(0,12)})); }catch(e){} }
+  afficherConsolidation(toutesStats, tousGarcons, toutesFilles);
+  showToast(`✅ Consolidation terminée : ${toutesStats.length} établissements, ${tousGarcons.length} garçons, ${toutesFilles.length} filles issus de ${toutesClefs.length} utilisateurs.`);
+}
+function afficherConsolidation(stats, garcons, filles) {
+  document.getElementById('db-stats-cards').innerHTML = `<div class="db-stat"><div class="val">${stats.length}</div><div class="lbl">Établissements</div></div><div class="db-stat"><div class="val">${stats.reduce((s,it)=>s+it.ig+it.if_,0)}</div><div class="lbl">Inscrits totaux</div></div><div class="db-stat"><div class="val">${garcons.length+filles.length}</div><div class="lbl">Candidats palmarès</div></div>`;
+  const tbody = document.getElementById('bodyDB'); tbody.innerHTML='';
+  stats.forEach(s=>{ const it=s.ig+s.if_, pt=s.pg+s.pf, at=s.ag+s.af; const tg=s.pg>0?((s.ag/s.pg)*100).toFixed(1)+'%':'-'; const tf=s.pf>0?((s.af/s.pf)*100).toFixed(1)+'%':'-'; const tt=pt>0?((at/pt)*100).toFixed(1)+'%':'-'; const tr=document.createElement('tr'); tr.innerHTML=`<td>${s.dept}</td><td>${s.code}</td><td>${s.statut}</td><td class="left">${s.etab}</td><td>${s.ig}</td><td>${s.if_}</td><td><b>${it}</b></td><td>${s.pg}</td><td>${s.pf}</td><td><b>${pt}</b></td><td>${s.ag}</td><td>${s.af}</td><td><b>${at}</b></td><td style="color:var(--bleu);">${tg}</td><td style="color:var(--rose);">${tf}</td><td style="color:var(--vert);">${tt}</td><td style="font-size:10px;color:gray;">${s.sourceUtilisateur||''}</td>`; tbody.appendChild(tr); });
+  const bg=document.getElementById('bodyDBG'); bg.innerHTML=''; garcons.forEach(g=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${g.rang||'-'}</td><td>${g.mat||''}</td><td class="left">${g.nom||''}</td><td class="left">${g.etab||''}</td><td>${g.pts||''}</td><td>${g.contact||''}</td><td style="font-size:10px;">${g.sourceUtilisateur||''}</td>`; bg.appendChild(tr); });
+  const bf=document.getElementById('bodyDBF'); bf.innerHTML=''; filles.forEach(f=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${f.rang||'-'}</td><td>${f.mat||''}</td><td class="left">${f.nom||''}</td><td class="left">${f.etab||''}</td><td>${f.pts||''}</td><td>${f.contact||''}</td><td style="font-size:10px;">${f.sourceUtilisateur||''}</td>`; bf.appendChild(tr); });
+}
+function exporterExcelLocal(){ sauvegarderMesDonnees(); const wb=XLSX.utils.book_new(); const statsData=[['Dépt','Code','Statut','Établissement','Ins G','Ins F','Prés G','Prés F','Adm G','Adm F']]; mesStats.forEach(s=>statsData.push([s.dept,s.code,s.statut,s.etab,s.ig,s.if_,s.pg,s.pf,s.ag,s.af])); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(statsData),'MesStats'); XLSX.writeFile(wb,`BEPC_${userId}_mes_donnees.xlsx`); showToast('✅ Export de mes données'); }
+function exporterTouteLaBase(){ consoliderToutesLesBases(); setTimeout(()=>{ const wb=XLSX.utils.book_new(); const allStats=[...document.querySelectorAll('#bodyDB tr')].map(r=>[...r.querySelectorAll('td')].map(td=>td.innerText)); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(allStats),'Tous_stats'); XLSX.writeFile(wb,'BEPC_BASE_COMPLETE.xlsx'); showToast('✅ Export de la base complète'); },200); }
+function showToast(msg,err=false){ const t=document.getElementById('toast'); t.textContent=msg; t.className='show'+(err?' err':''); clearTimeout(window._toastTO); window._toastTO=setTimeout(()=>t.className='',3500); }
+function showPage(id){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active')); document.getElementById(id).classList.add('active'); if(id==='p-suivi') mettreAJourSuivi(); if(id==='p-db') consoliderToutesLesBases(); }
+
+chargerMesDonnees();
+</script>
+</body>
+</html>
